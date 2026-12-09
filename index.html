@@ -449,11 +449,11 @@ document.querySelectorAll('[placeholder],[title]').forEach(function(el){['placeh
 obsOn()}
 function unsweep(){var w=document.createTreeWalker(document.body,4),n;if(LGO)LGO.disconnect();while(n=w.nextNode()){var r=TRN.get(n);if(r&&n.data===r.en)n.data=r.fr}
 document.querySelectorAll('[placeholder],[title]').forEach(function(el){var r=TRA.get(el);if(!r)return;Object.keys(r).forEach(function(k){if(el.getAttribute(k)===r[k].en)el.setAttribute(k,r[k].fr)})});obsOn()}
-var SQ=0;function obsOn(){if(!LGO)LGO=new MutationObserver(function(){if(SQ||LG!='en')return;SQ=1;requestAnimationFrame(function(){SQ=0;sweep()})});LGO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']})}
+function obsOn(){if(!LGO)LGO=new MutationObserver(function(){if(LG=='en')sweep()});LGO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']})}
 function LOC(){return LG=='en'?'en-AU':'fr-FR'}
 function lgUi(){document.documentElement.lang=LG;var b=document.getElementById('lgb');if(b)b.textContent=LG=='en'?'FR':'EN'}
 function setLG(l,keep){if(l==LG)return;if(LG=='en')unsweep();LG=l;try{localStorage.setItem('np_lang',l)}catch(e){}lgUi()}
-function toggleLang(){var l=LG=='en'?'fr':'en';setLG(l);try{var u=S.d[S.who];if(u){u.lang=l;save()}}catch(e){}rend()}
+function toggleLang(){var l=LG=='en'?'fr':'en';setLG(l);try{S.d.forEach(function(u){u.lang=l});save()}catch(e){}rend()}
 (function(){var _r=rend,_a=window.alert,_c=window.confirm,_p=window.prompt;
 rend=function(){try{var u=S.d[S.who];if(u&&u.lang&&u.lang!=LG)setLG(u.lang)}catch(e){}_r.apply(this,arguments);sweep()};
 window.alert=function(m){return _a.call(window,LG=='en'?(trn(String(m))||m):m)};window.confirm=function(m){return _c.call(window,LG=='en'?(trn(String(m))||m):m)};window.prompt=function(m,d){return _p.call(window,LG=='en'?(trn(String(m))||m):m,d)};
