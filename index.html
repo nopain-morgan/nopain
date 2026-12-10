@@ -82,9 +82,17 @@ main{padding-bottom:96px}
 .hd{display:flex;align-items:center;gap:14px}.hb{background:var(--bg);padding:8px 12px;text-align:center;min-width:56px}.hb b{display:block;font-size:17px}.hb small{color:var(--mu);font-size:12px;text-transform:uppercase}.hd small{color:var(--mu);font-size:13px}
 .hdots{display:flex;gap:8px;margin:14px 0 8px}.hdots i{flex:1;height:10px;border-radius:5px;background:var(--bg);border:1px solid var(--bd)}.hdots i.on{background:var(--ac);border-color:var(--ac)}
 .hn b{font-size:22px;margin-right:8px;color:var(--ac)}.hn small{color:var(--mu)}
+.flb button{padding:3px 9px;font-size:12px;border-radius:8px;margin-left:4px}
+#fl{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:60;align-items:center;gap:14px;padding:calc(6px + env(safe-area-inset-top,0px)) 14px 6px;background:var(--card);border-bottom:2px solid var(--ac);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+#fl .flt{font-size:24px;font-variant-numeric:tabular-nums}
+#fl .flr{color:var(--ac);font-size:13px;font-weight:700}#fl .flr b{font-size:17px;font-variant-numeric:tabular-nums}
+#fl .flb{margin-left:auto;display:flex;align-items:center}
+body.fl main{padding-top:64px}
+.rbt .rl{color:var(--ac);font-size:13px;font-weight:700;align-self:center;margin-right:6px}
 </style>
 </head>
 <body>
+<div id="fl"></div>
 <main>
 <h1>No<span>Pain</span><button id="lgb" onclick="toggleLang()" aria-label="Language" style="float:right;font-size:13px;padding:10px 16px;min-height:40px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;letter-spacing:0">EN</button></h1>
 <div class="tag">Forge ton corps. Zéro excuse.<b id="dt" style="display:block;margin-top:4px;color:var(--tx);letter-spacing:1px"></b></div>
@@ -357,6 +365,24 @@ var r=Math.max(0,3600-Math.floor((Date.now()-T)/1000)),m=Math.floor(r/60),s=r%60
 el.innerHTML='<div style="margin-bottom:10px;font:400 30px/1 Impact,sans-serif;color:'+(r<600?'var(--ac)':'var(--ok)')+'">'+(r?('0'+m).slice(-2)+':'+('0'+s).slice(-2):'TEMPS ÉCOULÉ, ON RENTRE')+' <button onclick="tmStop()" style="font-size:12px;margin-left:8px;padding:4px 8px">Stop</button></div>'}
 function tmGo(){T=Date.now();clearInterval(TI);TI=setInterval(tmUp,1000);tmUp()}
 function tmStop(){T=0;clearInterval(TI);tmUp()}
+var RT=0,RI=0,RDN=0;
+function pad2(n){return ('0'+n).slice(-2)}
+function beepR(){try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}try{var A=window.AudioContext||window.webkitAudioContext,c=new A(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=0.15;o.start();setTimeout(function(){o.stop();c.close()},350)}catch(e){}}
+function restGo(sec){RT=Date.now()+sec*1000;RDN=0;clearInterval(RI);RI=setInterval(flUp,250);flUp()}
+function restStop(){RT=0;RDN=0;clearInterval(RI);flUp()}
+function flUp(){var el=document.getElementById('fl');if(!el)return;var rem=0,done=false;
+if(RT){rem=Math.ceil((RT-Date.now())/1000);if(rem<=0){RT=0;RDN=Date.now();beepR();rem=0}}
+if(RDN&&Date.now()-RDN<5000)done=true;else if(RDN){RDN=0;if(!RT)clearInterval(RI)}
+if(!T&&!RT&&!done){el.style.display='none';document.body.classList.remove('fl');return}
+var h='';
+if(T){var r=Math.max(0,3600-Math.floor((Date.now()-T)/1000));h+='<b class="flt" style="color:'+(r<600?'var(--ac)':'var(--ok)')+'">'+pad2(Math.floor(r/60))+':'+pad2(r%60)+'</b>'}
+if(RT)h+='<span class="flr"><span>Repos</span> <b>'+Math.floor(rem/60)+':'+pad2(rem%60)+'</b></span>';
+else if(done)h+='<span class="flr"><span>Repos terminé</span></span>';
+h+='<span class="flb"><button onclick="restGo(60)">1 min</button><button onclick="restGo(120)">2 min</button>'+(RT?'<button onclick="restStop()">Stop</button>':'')+'</span>';
+if(el.dataset.k!==h){el.innerHTML=h;el.dataset.k=h}el.style.display='flex';document.body.classList.add('fl')}
+var _tmUp=tmUp;tmUp=function(){_tmUp();var el=document.getElementById('tm');if(!T&&el&&!el.querySelector('.rbt'))el.insertAdjacentHTML('beforeend','<div class="btns rbt" style="margin-bottom:10px"><span class="rl">Chrono de repos</span><button onclick="restGo(60)">1 min</button><button onclick="restGo(120)">2 min</button></div>');flUp()};
+tmUp();
+
 function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function mon(s){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
 function WK(){return mon(ymd(new Date()))}
@@ -435,7 +461,7 @@ pub();lbUp();
 if(!window.crypto||!crypto.subtle){S.bke=1;bkUp();return}
 sha(CODE).then(function(h){UID=h;return DB.doc('data/users/'+UID+'/backup').get().then(bkInit)}).catch(function(){S.bke=1;bkUp()})})();
 
-var VER='2026-12-10.20',LG='fr',EXEN={"Accueil": "Home", "Séance terminée": "Session done", "Bien joué, récupère bien": "Well done, recover well", "Prochaine séance": "Next session", "Semaine bouclée": "Week complete", "Objectif atteint, bravo": "Target hit, nice work", "Lance ta séance": "Start your session", "Protéines, repas, compléments": "Protein, meals, supplements", "Progression": "Progress", "Score et mesures": "Score and measurements", "Classement": "Leaderboard", "Duo, groupe, amis": "Duo, group, friends", "Séances": "Sessions", "Cette semaine": "This week", "séances terminées": "sessions completed",'Développé couché':'Bench press','Développé incliné haltères':'Incline dumbbell press','Développé militaire':'Overhead press','Élévations latérales':'Lateral raises','Dips ou extensions triceps':'Dips or triceps extensions','Tractions ou tirage vertical':'Pull-ups or lat pulldown','Rowing barre':'Barbell row','Tirage horizontal':'Seated cable row','Face pulls':'Face pulls','Curl biceps':'Biceps curl','Squat':'Squat','Presse à cuisses':'Leg press','Soulevé de terre roumain':'Romanian deadlift','Leg curl':'Leg curl','Mollets debout':'Standing calf raises','Développé couché prise serrée':'Close-grip bench press','Tractions lestées':'Weighted pull-ups','Développé épaules haltères':'Dumbbell shoulder press','Rowing haltère':'Dumbbell row','Curl + triceps poulie':'Curl + cable triceps','Curl marteau':'Hammer curl','Barre au front':'Skull crushers','Oiseau haltères':'Dumbbell reverse fly','Gainage / crunch':'Plank / crunch'};
+var VER='2026-12-10.21',LG='fr',EXEN={"Repos": "Rest", "Repos terminé": "Rest over", "Chrono de repos": "Rest timer","Accueil": "Home", "Séance terminée": "Session done", "Bien joué, récupère bien": "Well done, recover well", "Prochaine séance": "Next session", "Semaine bouclée": "Week complete", "Objectif atteint, bravo": "Target hit, nice work", "Lance ta séance": "Start your session", "Protéines, repas, compléments": "Protein, meals, supplements", "Progression": "Progress", "Score et mesures": "Score and measurements", "Classement": "Leaderboard", "Duo, groupe, amis": "Duo, group, friends", "Séances": "Sessions", "Cette semaine": "This week", "séances terminées": "sessions completed",'Développé couché':'Bench press','Développé incliné haltères':'Incline dumbbell press','Développé militaire':'Overhead press','Élévations latérales':'Lateral raises','Dips ou extensions triceps':'Dips or triceps extensions','Tractions ou tirage vertical':'Pull-ups or lat pulldown','Rowing barre':'Barbell row','Tirage horizontal':'Seated cable row','Face pulls':'Face pulls','Curl biceps':'Biceps curl','Squat':'Squat','Presse à cuisses':'Leg press','Soulevé de terre roumain':'Romanian deadlift','Leg curl':'Leg curl','Mollets debout':'Standing calf raises','Développé couché prise serrée':'Close-grip bench press','Tractions lestées':'Weighted pull-ups','Développé épaules haltères':'Dumbbell shoulder press','Rowing haltère':'Dumbbell row','Curl + triceps poulie':'Curl + cable triceps','Curl marteau':'Hammer curl','Barre au front':'Skull crushers','Oiseau haltères':'Dumbbell reverse fly','Gainage / crunch':'Plank / crunch'};
 var DICT=Object.assign({},EXEN,{'Séance de groupe':'Group session','👥 Séance de groupe':'👥 Group session','Terminer pour tous':'End for everyone','Quitter':'Leave','a quitté':'left','invité, pas encore rejoint':'invited, not joined yet','t’invite à une séance de groupe':'invites you to a group session','personnes':'people','Touche les prénoms pour inviter (5 maximum).':'Tap the names to invite (5 max).','Lancer la séance de groupe':'Start the group session','Choisis au moins une personne à inviter.':'Pick at least one person to invite.','Haltère dorée = en tête de la semaine (meilleur score). En cas d’égalité, elle va à tous les ex æquo. Elle change de mains dès que le classement bouge.':'Gold dumbbell = leading this week (best score). In a tie, everyone tied gets it. It changes hands as soon as the ranking moves.','Eau (L)':'Water (L)','Compléments':'Supplements','+250 ml d’eau':'+250 ml water','+500 ml':'+500 ml','Eau à 0':'Water to 0',
 'Push : pecs, épaules, triceps':'Push: chest, shoulders, triceps','Pull : dos, biceps':'Pull: back, biceps','Repos : marche, étirements, 10 000 pas':'Rest: walking, stretching, 10,000 steps','Legs : jambes':'Legs','Upper : haut du corps':'Upper: upper body','Bras, épaules et abdos':'Arms, shoulders and abs','Repos : sommeil et bons repas':'Rest: sleep and good meals',
 'Petit-déj':'Breakfast','Collation':'Snack','Déjeuner':'Lunch','Shoot protéine':'Protein shake','Dîner':'Dinner','Avant dodo':'Before bed',
